@@ -2,6 +2,7 @@
 
 #include "IScene.h"
 
+#include <2d/Sprite.h>
 #include <3d/Camera.h>
 #include <cstdint>
 #include <math/Vector2.h>
@@ -11,7 +12,6 @@
 namespace KamataEngine {
 class Input;
 class AxisIndicator;
-class Sprite;
 } // namespace KamataEngine
 
 class InputAction;
@@ -48,6 +48,12 @@ public:
 	void Exit() override;
 
 private:
+	// ウェーブごとのデータ
+	struct WaveData {
+		uint32_t enemy_count = 0; // 敵の数
+		int id = 1;               // 何ウェーブ目か
+	};
+
 	//=========================================================
 	// private methods
 	//=========================================================
@@ -68,6 +74,11 @@ private:
 	// 当たり判定
 	void CheckCollisions();
 
+	// ウェーブの生成
+	WaveData CreateWave();
+
+	void SpawnEnemy();
+
 	//=========================================================
 	// private variables
 	//=========================================================
@@ -80,11 +91,11 @@ private:
 
 	// カメラ
 	KamataEngine::Camera m_camera{};
-	//デバッグカメラ
+	// デバッグカメラ
 	std::unique_ptr<DebugCamera> m_debug_camera;
 	bool m_is_debug_camera_enabled = false;
 
-	//デバッグ用軸表示
+	// デバッグ用軸表示
 	KamataEngine::AxisIndicator* m_axis = nullptr;
 
 	/*--- ゲームオブジェクト ---*/
@@ -97,21 +108,38 @@ private:
 
 	/*--- 定数 ---*/
 
-	const uint32_t k_max_enemy = 32;
+	const uint32_t k_max_enemy = 128;
 	float m_enemy_spawn_cool_time = 3.0f;
 	float m_enemy_spawn_timer = 0.0f;
 
+	/*--- ウェーブ ---*/
+
+	WaveData m_wave_data{};
+	uint32_t m_spawned_count = 0; // 出現数
+	uint32_t m_kill_count = 0;    // 撃破数
+
 	/*--- 演出 ---*/
 
-	//ワイプ
+	// ワイプ
 	std::unique_ptr<WipeManager> m_wipe;
 	const float m_wipe_duration = 0.8f;
 
 	/*--- UI ---*/
 
-	//プレイヤーライフ
+	// プレイヤーライフ
 	std::vector<std::unique_ptr<KamataEngine::Sprite>> m_sprites_player_life;
 	KamataEngine::Vector2 m_sprite_player_life_pos = {48.0f, 640.0f};
 	float m_sprite_player_life_pos_interval = 32.0f;
-	KamataEngine::Vector2 m_sprite_player_size = {64.0f, 64.0f};
+	KamataEngine::Vector2 m_sprite_player_life_size = {64.0f, 64.0f};
+
+	//のこり
+	std::unique_ptr<KamataEngine::Sprite> m_sprite_rest;
+	KamataEngine::Vector2 m_sprite_rest_pos = {128.0f, 64.0f};
+	KamataEngine::Vector2 m_sprite_rest_size = {192.0f, 64.0f};
+
+	//数字
+	std::array<std::unique_ptr<KamataEngine::Sprite>, 2> m_sprites_remaining_enemy;
+	KamataEngine::Vector2 m_sprite_remaining_pos = {256.0f, 64.0f};
+	float m_sprite_remaining_interval = 64.0f;
+	KamataEngine::Vector2 m_sprite_remaining_size = {96.0f, 96.0f};
 };

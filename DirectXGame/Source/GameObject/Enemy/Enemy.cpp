@@ -33,7 +33,7 @@ void Enemy::Draw(const Camera* camera) const {
 		return;
 	}
 
-	m_model->Draw(m_world_transform, *camera);
+	s_model->Draw(m_world_transform, *camera);
 }
 
 OBB Enemy::GetOBB() const {
@@ -58,7 +58,7 @@ void Enemy::Spawn() {
 
 void Enemy::SetModel(KamataEngine::Model* model) {
 	assert(model);
-	m_model = model;
+	s_model = model;
 }
 
 void Enemy::ApprochTarget(const KamataEngine::Vector3& target) {

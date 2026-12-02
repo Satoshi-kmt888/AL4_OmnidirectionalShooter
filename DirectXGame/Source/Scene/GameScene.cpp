@@ -1,3 +1,4 @@
+#define NOMINMAX
 #include "GameScene.h"
 
 #include "Core/Time.h"
@@ -15,7 +16,6 @@
 #include "Physics/Collision.h"
 #include "Wipe/WipeManager.h"
 
-#include <2d/Sprite.h>
 #include <3d/AxisIndicator.h>
 #include <3d/Model.h>
 #include <algorithm>
@@ -24,6 +24,18 @@
 
 using namespace KamataEngine;
 using namespace MathUtility;
+
+namespace {
+constexpr float k_digit_cell_size = 64.0f;
+
+float CalcDigit(uint32_t digit) {
+	if (digit == 0) {
+		return 9.0f * k_digit_cell_size;
+	}
+
+	return static_cast<float>(digit - 1) * k_digit_cell_size;
+}
+}
 
 GameScene::GameScene() = default;
 
@@ -73,20 +85,21 @@ void GameScene::Enter() {
 	m_player = std::make_unique<Player>();
 	m_player->Initialize(m_input.get(), player_models);
 
+	/*--- 敵 ---*/
+
+	Enemy::SetModel(Model::CreateFromOBJ("axis"));
+	m_enemies.clear();
+
+	m_wave_data.id = 1;
+	m_wave_data = CreateWave();
+	m_spawned_count = 0;
+	m_kill_count = 0;
+
 	/*--- カメラコントローラー ---*/
 
 	m_camera_controller = std::make_unique<CameraController>();
 	m_camera_controller->Initialize(&m_camera);
 	m_camera_controller->SetTarget(&m_player->GetWorldTransform());
-
-	/*--- 敵 ---*/
-
-	Enemy::SetModel(Model::CreateFromOBJ("axis"));
-	m_enemies.resize(k_max_enemy);
-	for (uint32_t i = 0; i < k_max_enemy; ++i) {
-		m_enemies[i] = std::make_unique<Enemy>();
-		m_enemies[i]->Initialize();
-	}
 
 	//=========================================================
 	// effect
@@ -101,14 +114,29 @@ void GameScene::Enter() {
 	// UI
 	//=========================================================
 
-	//プレイヤーライフ
+	// プレイヤーライフ
 	m_sprites_player_life.resize(static_cast<size_t>(m_player->GetLife()));
 	for (int i = 0; i < m_player->GetLife(); ++i) {
-		m_sprites_player_life[i].reset(Sprite::Create(TextureManager::Load("image/herat.png"), Vector2{0.0f, 0.0f}));
+		m_sprites_player_life[i].reset(Sprite::Create(TextureManager::Load("Image/herat.png"), Vector2{0.0f, 0.0f}));
 		Vector2 position = {m_sprite_player_life_pos.x + static_cast<float>(i) * m_sprite_player_life_pos_interval, m_sprite_player_life_pos.y};
 		m_sprites_player_life[i]->SetPosition(position);
-		m_sprites_player_life[i]->SetSize(m_sprite_player_size);
+		m_sprites_player_life[i]->SetSize(m_sprite_player_life_size);
 		m_sprites_player_life[i]->SetAnchorPoint({0.5f, 0.5f});
+	}
+
+	//のこり
+	m_sprite_rest.reset(Sprite::Create(TextureManager::Load("Image/rest.png"), Vector2{0.0f, 0.0f}));
+	m_sprite_rest->SetPosition(m_sprite_rest_pos);
+	m_sprite_rest->SetSize(m_sprite_rest_size);
+	m_sprite_rest->SetAnchorPoint({0.5f, 0.5f});
+
+	//敵の残数
+	for (size_t i = 0; i < m_sprites_remaining_enemy.size(); ++i) {
+		m_sprites_remaining_enemy[i].reset(Sprite::Create(TextureManager::Load("Image/numbers.png"), Vector2{0.0f, 0.0f}));
+		Vector2 position = {m_sprite_remaining_pos.x + static_cast<float>(i) * m_sprite_remaining_interval, m_sprite_remaining_pos.y};
+		m_sprites_remaining_enemy[i]->SetPosition(position);
+		m_sprites_remaining_enemy[i]->SetSize(m_sprite_remaining_size);
+		m_sprites_remaining_enemy[i]->SetAnchorPoint({0.5f, 0.5f});
 	}
 }
 
@@ -122,34 +150,56 @@ void GameScene::Update() {
 	// imgui操作
 	ControlImGui();
 
+	// ワイプを更新
 	m_wipe->Update();
 
-	// 天球を更新
+	if (m_kill_count >= m_wave_data.enemy_count && m_enemies.empty()) {
+		++m_wave_data.id; // 次のウェーブへ
+		m_spawned_count = 0;
+		m_kill_count = 0; // 次のウェーブ移行判定に備えてリセット
+
+		// ウェーブIDからウェーブのデータを作る
+		m_wave_data = CreateWave();
+	}
+
+	// ワールドを更新
 	m_skysphere->Update();
 	m_ground->Update();
 
 	m_player->Update();
-	m_camera_controller->Update();
 
-	m_enemy_spawn_timer = std::clamp(m_enemy_spawn_timer - Time::GetInstance()->GetDeltaTime(), 0.0f, m_enemy_spawn_cool_time);
-	if (m_enemy_spawn_timer <= 0.0f) {
-		for (const auto& enemy : m_enemies) {
-			if (!enemy->IsAlive()) {
-				m_enemy_spawn_timer = m_enemy_spawn_cool_time;
-				enemy->Spawn();
-				break;
-			}
-		}
-	}
-
+	SpawnEnemy();
 	for (const auto& enemy : m_enemies) {
 		if (enemy) {
 			enemy->ApprochTarget(m_player->GetWorldTransform().translation_);
 			enemy->Update();
 		}
 	}
+	// 撃破したら配列から削除
+	std::erase_if(m_enemies, [](const std::unique_ptr<Enemy>& enemy) {
+		if (!enemy->IsAlive()) {
+			return true;
+		}
+		return false;
+	});
+
+
+	const uint32_t remaining = m_wave_data.enemy_count > m_kill_count ? m_wave_data.enemy_count - m_kill_count : 0u;
+	const uint32_t clamped = std::min(remaining, 99u);
+	const uint32_t digits[2] = {clamped / 10u, clamped % 10u};
+
+	for (size_t i = 0; i < m_sprites_remaining_enemy.size(); ++i) {
+		if (!m_sprites_remaining_enemy[i]) {
+			continue;
+		}
+
+		const float src_x = CalcDigit(digits[i]);
+		m_sprites_remaining_enemy[i]->SetTextureRect({src_x, 0.0f}, {k_digit_cell_size, k_digit_cell_size});
+	}
+
 
 	// カメラを更新
+	m_camera_controller->Update();
 	UpdateCamera();
 
 	// ゲームオブジェクトの更新処理が終わってから当たり判定
@@ -210,7 +260,7 @@ void GameScene::DrawModel() {
 	Model::PreDraw();
 	//-------------------------
 
-	// 天球を描画
+	// ワールドを描画
 	m_skysphere->Draw(&m_camera);
 	m_ground->Draw(&m_camera);
 
@@ -231,6 +281,13 @@ void GameScene::DrawSprite() {
 	// モデル描画前処理
 	Sprite::PreDraw();
 	//-------------------------
+
+	m_sprite_rest->Draw();
+	for (const auto& sprite : m_sprites_remaining_enemy) {
+		if (sprite) {
+			sprite->Draw();
+		}
+	}
 
 	for (int i = 0; i < m_player->GetLife(); ++i) {
 		m_sprites_player_life[i]->Draw();
@@ -258,6 +315,14 @@ void GameScene::ControlImGui() {
 				}
 			}
 		}
+
+		ImGui::Text("kill count : %d", m_kill_count);
+		ImGui::Text("spawned count : %d", m_spawned_count);
+
+		if (ImGui::TreeNode("wave")) {
+			ImGui::Text("id : %d", m_wave_data.id);
+			ImGui::TreePop();
+		}
 	}
 
 	m_camera_controller->ControlImGui();
@@ -275,6 +340,11 @@ void GameScene::ChangeState() {
 		}
 		break;
 	case STATE_GAME:
+		if (m_wave_data.id >= 3 && m_spawned_count >= m_wave_data.enemy_count && m_kill_count >= m_wave_data.enemy_count && m_enemies.empty()) {
+			m_wipe->Start(WipeType::TYPE_GRID, WipeState::STATE_FADE_IN, m_wipe_duration, TextureManager::Load("white1x1.png"));
+			m_state = STATE_CLOSING;
+		}
+
 		if (!m_player->IsAlive()) {
 			m_wipe->Start(WipeType::TYPE_GRID, WipeState::STATE_FADE_IN, m_wipe_duration, TextureManager::Load("white1x1.png"));
 			m_state = STATE_CLOSING;
@@ -305,6 +375,8 @@ void GameScene::CheckCollisions() {
 			if (Collision::IsCollision(enemy->GetOBB(), bullet->GetSphere())) {
 				bullet->OnCollision();
 				enemy->OnCollision();
+
+				++m_kill_count;
 				break;
 			}
 		}
@@ -320,5 +392,44 @@ void GameScene::CheckCollisions() {
 		if (Collision::IsCollision(m_player->GetOBB(), enemy->GetOBB())) {
 			m_player->OnCollision();
 		}
+	}
+}
+
+GameScene::WaveData GameScene::CreateWave() {
+	WaveData wave_data{};
+
+	switch (m_wave_data.id) {
+	case 1:
+		wave_data.enemy_count = 10;
+		break;
+	case 2:
+		wave_data.enemy_count = 20;
+		break;
+	case 3:
+		wave_data.enemy_count = 30;
+		break;
+	}
+
+	wave_data.id = m_wave_data.id;
+	return wave_data;
+}
+
+void GameScene::SpawnEnemy() {
+	if (m_spawned_count >= m_wave_data.enemy_count) {
+		return;
+	}
+
+	m_enemy_spawn_timer = std::clamp(m_enemy_spawn_timer - Time::GetInstance()->GetDeltaTime(), 0.0f, m_enemy_spawn_cool_time);
+	if (m_enemy_spawn_timer <= 0.0f) {
+		// 敵を初期化してスポーンさせる
+		auto enemy = std::make_unique<Enemy>();
+		enemy->Initialize();
+		enemy->Spawn();
+
+		// スポーンした敵を配列に追加してスポーンした数をカウント
+		m_enemies.push_back(std::move(enemy));
+		++m_spawned_count;
+		// 次のスポーンの間隔を設定
+		m_enemy_spawn_timer = m_enemy_spawn_cool_time;
 	}
 }

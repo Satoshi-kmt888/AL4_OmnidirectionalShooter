@@ -18,20 +18,21 @@ Player::Player() = default;
 
 Player::~Player() = default;
 
-void Player::Initialize(const InputAction* input, const ModelGroup& model_group) {
-	//入力処理のポインタを受け取る
+void Player::Initialize(const InputAction* input, const ModelGroup& models) {
+	// 入力処理のポインタを受け取る
 	m_input = input;
 
-	//モデルを受け取る(プレイヤー本体のみassertチェック)
-	assert(m_models.player);
-	m_models = model_group;
+	// モデルを受け取る(プレイヤー本体のみassertチェック)
+	assert(models.player);
+	m_models = models;
 
-	//ワールド変換データを初期化
+	// ワールド変換データを初期化
 	m_world_transform.Initialize();
 	m_world_transform.translation_.y = m_height * 0.5f;
 
-	/*--- 弾 ---*/
+	/*--- 所有オブジェクト ---*/
 
+	// 弾
 	Bullet::SetModel(m_models.bullet);
 	for (auto& bullet : m_bullets) {
 		bullet = std::make_unique<Bullet>();
@@ -74,7 +75,12 @@ void Player::Draw(const Camera* camera) {
 
 void Player::ControlImGui() {
 #ifdef USE_IMGUI
-	if (ImGui::CollapsingHeader("Player")) {
+	if (!ImGui::CollapsingHeader("Player")) {
+		return;
+	}
+
+	if (ImGui::TreeNode("common")) {
+		ImGui::Text("translation(%.1f, %.1f, %.1f)", m_world_transform.translation_.x, m_world_transform.translation_.y, m_world_transform.translation_.z);
 		ImGui::DragFloat("move_speed", &m_move_speed, 0.01f);
 	}
 

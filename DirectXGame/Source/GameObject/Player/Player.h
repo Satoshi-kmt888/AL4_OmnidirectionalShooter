@@ -33,7 +33,7 @@ public:
 	Player();
 	~Player();
 
-	void Initialize(const InputAction* input, const ModelGroup& model_group);
+	void Initialize(const InputAction* input, const ModelGroup& models);
 	void Update();
 	void Draw(const KamataEngine::Camera* camera);
 
@@ -84,9 +84,7 @@ private:
 	float m_height = 2.0f;
 	float m_depth = 1.9f;
 
-	/*--- ---*/
-
-	bool m_is_alive = true;
+	/*--- ダメージ ---*/
 
 	int m_life = 5;
 

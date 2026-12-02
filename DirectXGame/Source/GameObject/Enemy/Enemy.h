@@ -51,7 +51,7 @@ private:
 	//=========================================================
 
 	// モデル(同じモデルを使う)
-	static inline KamataEngine::Model* m_model = nullptr;
+	static inline KamataEngine::Model* s_model = nullptr;
 	// ワールド変換データ
 	KamataEngine::WorldTransform m_world_transform{};
 
