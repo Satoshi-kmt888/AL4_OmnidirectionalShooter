@@ -103,6 +103,9 @@
     <ClCompile Include="Source\Scene\TitleScene.cpp">
       <Filter>Source\Scene</Filter>
     </ClCompile>
+    <ClCompile Include="Source\GameObject\World\Wall.cpp">
+      <Filter>Source\GameObject\World</Filter>
+    </ClCompile>
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="Source\Game.h">
@@ -179,6 +182,9 @@
     </ClInclude>
     <ClInclude Include="Source\Core\Random.h">
       <Filter>Source\Core</Filter>
+    </ClInclude>
+    <ClInclude Include="Source\GameObject\World\Wall.h">
+      <Filter>Source\GameObject\World</Filter>
     </ClInclude>
   </ItemGroup>
 </Project>

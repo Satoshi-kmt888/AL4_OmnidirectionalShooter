@@ -9,6 +9,7 @@
 #include "GameObject/Player/Player.h"
 #include "GameObject/World/Ground.h"
 #include "GameObject/World/SkySphere.h"
+#include "GameObject/World/Wall.h"
 #include "Geometry/OBB.h"
 #include "Geometry/Sphere.h"
 #include "Input/InputAction.h"
@@ -64,15 +65,19 @@ void GameScene::Enter() {
 	// game object
 	//=========================================================
 
-	/*--- 天球 ---*/
+	/*--- ワールド ---*/
 
+	//天球
 	m_skysphere = std::make_unique<Skysphere>();
 	m_skysphere->Initialize(Model::CreateFromOBJ("skysphere"));
 
-	/*--- 地面 ---*/
-
+	//地面
 	m_ground = std::make_unique<Ground>();
 	m_ground->Initialize(Model::CreateFromOBJ("ground"));
+
+	//壁
+	m_wall = std::make_unique<Wall>();
+	m_wall->Initialize(Model::CreateFromOBJ("wall"));
 
 	/*--- プレイヤー ---*/
 
@@ -256,14 +261,17 @@ void GameScene::UpdateCamera() {
 }
 
 void GameScene::DrawModel() {
-	// モデル描画前処理
 	Model::PreDraw();
-	//-------------------------
-
-	// ワールドを描画
 	m_skysphere->Draw(&m_camera);
 	m_ground->Draw(&m_camera);
+	Model::PreDraw();
 
+	Model::PreDraw(Model::CullingMode::kNone);
+	m_wall->Draw(&m_camera);
+	Model::PreDraw();
+
+
+	Model::PreDraw();
 	m_player->Draw(&m_camera);
 
 	for (const auto& enemy : m_enemies) {
@@ -271,9 +279,6 @@ void GameScene::DrawModel() {
 			enemy->Draw(&m_camera);
 		}
 	}
-
-	//-------------------------
-	// モデル描画後処理
 	Model::PostDraw();
 }
 
@@ -326,6 +331,7 @@ void GameScene::ControlImGui() {
 	}
 
 	m_camera_controller->ControlImGui();
+	m_wall->ControlImGui();
 	m_player->ControlImGui();
 	ImGui::End();
 #endif

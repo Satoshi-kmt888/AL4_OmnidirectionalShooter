@@ -98,7 +98,7 @@ private:
 
 	/*--- ---*/
 
-	float m_turn_speed = 3.0f;
+	float m_turn_speed = 4.0f;
 
 	/*--- 弾 ---*/
 

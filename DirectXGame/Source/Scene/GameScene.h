@@ -19,6 +19,7 @@ class DebugCamera;
 class WipeManager;
 class Skysphere;
 class Ground;
+class Wall;
 class Player;
 class CameraController;
 class Enemy;
@@ -102,6 +103,7 @@ private:
 
 	std::unique_ptr<Skysphere> m_skysphere;
 	std::unique_ptr<Ground> m_ground;
+	std::unique_ptr<Wall> m_wall;
 	std::unique_ptr<Player> m_player;
 	std::unique_ptr<CameraController> m_camera_controller;
 	std::vector<std::unique_ptr<Enemy>> m_enemies;
