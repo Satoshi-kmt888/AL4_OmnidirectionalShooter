@@ -83,33 +83,33 @@ void InputAction::Register() {
 	AddBinding(Action::DECIDE, {InputDevice::KEYBOARD, DIK_SPACE});
 	AddBinding(Action::DECIDE, {InputDevice::PAD, XINPUT_GAMEPAD_A});
 
-	//ポーズ
-	AddBinding(Action::PAUSE, {InputDevice::KEYBOARD, DIK_RETURN});
+	// ポーズ
+	AddBinding(Action::PAUSE, {InputDevice::KEYBOARD, DIK_ESCAPE});
 	AddBinding(Action::PAUSE, {InputDevice::PAD, XINPUT_GAMEPAD_START});
 
 	// 攻撃
 	AddBinding(Action::ATTACK, {InputDevice::KEYBOARD, DIK_SPACE});
 	AddBinding(Action::ATTACK, {InputDevice::PAD, XINPUT_GAMEPAD_X});
 
-	//上入力
+	// 上入力
 	AddBinding(Action::UP, {InputDevice::KEYBOARD, DIK_UP});
 	AddBinding(Action::UP, {InputDevice::PAD, XINPUT_GAMEPAD_DPAD_UP});
 
-	//下入力
+	// 下入力
 	AddBinding(Action::DOWN, {InputDevice::KEYBOARD, DIK_DOWN});
 	AddBinding(Action::DOWN, {InputDevice::PAD, XINPUT_GAMEPAD_DPAD_DOWN});
 
-	//左入力
+	// 左入力
 	AddBinding(Action::LEFT, {InputDevice::KEYBOARD, DIK_LEFT});
 	AddBinding(Action::LEFT, {InputDevice::PAD, XINPUT_GAMEPAD_DPAD_LEFT});
 
-	//右入力
+	// 右入力
 	AddBinding(Action::RIGHT, {InputDevice::KEYBOARD, DIK_RIGHT});
 	AddBinding(Action::RIGHT, {InputDevice::PAD, XINPUT_GAMEPAD_DPAD_RIGHT});
 }
 
 void InputAction::Update() {
-	//前フレームのデータを更新
+	// 前フレームのデータを更新
 	m_previous_state = m_current_state;
 	m_pre_move_axis = m_move_axis;
 

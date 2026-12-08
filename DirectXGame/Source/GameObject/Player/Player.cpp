@@ -115,6 +115,49 @@ void Player::OnCollision() {
 	}
 }
 
+void Player::OnWall(const OBB& wall_obb) {
+	const float half_extent_x = std::abs(wall_obb.orientations[0].x) * wall_obb.size.x + std::abs(wall_obb.orientations[2].x) * wall_obb.size.x;
+	const float half_extent_z = std::abs(wall_obb.orientations[0].z) * wall_obb.size.z + std::abs(wall_obb.orientations[2].z) * wall_obb.size.z;
+
+	const float half_width = m_width * 0.5f;
+	const float half_depth = m_depth * 0.5f;
+
+	const float min_x = wall_obb.center.x - half_extent_x + half_width;
+	const float max_x = wall_obb.center.x + half_extent_x - half_width;
+	const float min_z = wall_obb.center.z - half_extent_z + half_depth;
+	const float max_z = wall_obb.center.z + half_extent_z - half_depth;
+
+	if (min_x <= max_x) {
+		if (m_world_transform.translation_.x < min_x) {
+			m_world_transform.translation_.x = min_x;
+			if (m_velocity.x < 0.0f) {
+				m_velocity.x = 0.0f;
+			}
+		} else if (m_world_transform.translation_.x > max_x) {
+			m_world_transform.translation_.x = max_x;
+			if (m_velocity.x > 0.0f) {
+				m_velocity.x = 0.0f;
+			}
+		}
+	}
+
+	if (min_z <= max_z) {
+		if (m_world_transform.translation_.z < min_z) {
+			m_world_transform.translation_.z = min_z;
+			if (m_velocity.z < 0.0f) {
+				m_velocity.z = 0.0f;
+			}
+		} else if (m_world_transform.translation_.z > max_z) {
+			m_world_transform.translation_.z = max_z;
+			if (m_velocity.z > 0.0f) {
+				m_velocity.z = 0.0f;
+			}
+		}
+	}
+
+	UpdateWorldTransform(m_world_transform);
+}
+
 Bullet* Player::GetBullet(size_t index) {
 	if (index < k_max_bullet) {
 		return m_bullets[index].get();

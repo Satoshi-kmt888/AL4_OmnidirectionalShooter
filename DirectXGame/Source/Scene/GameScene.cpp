@@ -446,6 +446,8 @@ void GameScene::CheckCollisions() {
 			m_player->OnCollision();
 		}
 	}
+
+	m_player->OnWall(m_wall->GetOBB());
 }
 
 GameScene::WaveData GameScene::CreateWave() {

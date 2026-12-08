@@ -42,6 +42,7 @@ public:
 	// 当たり判定用
 	OBB GetOBB() const;
 	void OnCollision();
+	void OnWall(const OBB& wall_obb);
 
 	//=========================================================
 	// accessor

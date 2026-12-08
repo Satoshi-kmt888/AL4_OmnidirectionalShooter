@@ -1,5 +1,7 @@
 #pragma once
 
+#include "Geometry/OBB.h"
+
 #include <3d/WorldTransform.h>
 
 namespace KamataEngine {
@@ -24,6 +26,8 @@ public:
 
 	void ControlImGui();
 
+	OBB GetOBB() const;
+
 private:
 	//=========================================================
 	// private variables
@@ -34,8 +38,8 @@ private:
 	// ワールド変換データ
 	KamataEngine::WorldTransform m_world_transform{};
 
-	//広さ
+	// 広さ
 	float m_extent = 100.0f;
-	//高さ
+	// 高さ
 	float m_height = 4.2f;
 };
