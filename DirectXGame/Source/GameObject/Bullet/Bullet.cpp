@@ -15,7 +15,10 @@ Bullet::Bullet() = default;
 
 Bullet::~Bullet() = default;
 
-void Bullet::Initialize() { m_world_transform.Initialize(); }
+void Bullet::Initialize() {
+	m_world_transform.Initialize();
+	m_world_transform.scale_ = {s_scale, s_scale, s_scale};
+}
 
 void Bullet::Update() {
 	m_current_time += Time::GetInstance()->GetDeltaTime();
@@ -24,10 +27,6 @@ void Bullet::Update() {
 		m_is_alive = false;
 	}
 
-#ifdef DEVELOP
-	// 開発中は弾の大きさを変えるためワールド変換データに適用する
-	m_world_transform.scale_ = {s_scale, s_scale, s_scale};
-#endif
 	m_world_transform.translation_ += m_velocity * Time::GetInstance()->GetDeltaTime();
 	UpdateWorldTransform(m_world_transform);
 }
