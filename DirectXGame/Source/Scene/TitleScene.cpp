@@ -29,6 +29,11 @@ void TitleScene::Enter() {
 	m_sprite_background.reset(Sprite::Create(TextureManager::Load("Image/TitleScene/title_background.png"), Vector2{0.0f, 0.0f}));
 	m_sprite_background->SetSize(m_sprite_background_size);
 
+	// タイトルロゴを画面中央に配置
+	m_sprite_title.reset(Sprite::Create(TextureManager::Load("Image/TitleScene/game_title.png"), m_sprite_title_pos));
+	m_sprite_title->SetSize(m_sprite_title_size);
+	m_sprite_title->SetAnchorPoint(k_center_anchor_point);
+
 	//=========================================================
 	// UI
 	//=========================================================
@@ -72,6 +77,11 @@ void TitleScene::Draw() {
 	// 背景(最背面に描画)
 	m_sprite_background->Draw();
 
+	// タイトルロゴ
+	if (m_sprite_title) {
+		m_sprite_title->Draw();
+	}
+
 	// 開始・終了UI
 	m_sprite_start->Draw();
 	m_sprite_quit->Draw();
@@ -85,9 +95,11 @@ void TitleScene::Draw() {
 }
 
 void TitleScene::Exit() {
-	// 選択UIスプライトをリセット
+	// スプライトをリセット
 	m_sprite_quit.reset();
 	m_sprite_start.reset();
+	m_sprite_title.reset();
+	m_sprite_background.reset();
 
 	// 入力管理インスタンスをリセット
 	m_input.reset();
@@ -122,7 +134,7 @@ void TitleScene::ChangeState() {
 
 		if (m_menu == MenuItem::START) {
 			// ゲームシーンに移行
-			RequestSceneChange(SceneType::SCENE_GAME);
+			RequestSceneChange(SceneType::GAME);
 		} else if (m_menu == MenuItem::QUIT) {
 			// ゲームを終了
 			Game::IsFinish(true);

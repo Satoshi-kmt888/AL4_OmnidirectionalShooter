@@ -112,6 +112,9 @@
     <ClCompile Include="Source\Scene\UI\Pause.cpp">
       <Filter>Source\Scene\UI</Filter>
     </ClCompile>
+    <ClCompile Include="Source\Scene\ClearScene.cpp">
+      <Filter>Source\Scene</Filter>
+    </ClCompile>
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="Source\Game.h">
@@ -194,6 +197,9 @@
     </ClInclude>
     <ClInclude Include="Source\Scene\UI\Pause.h">
       <Filter>Source\Scene\UI</Filter>
+    </ClInclude>
+    <ClInclude Include="Source\Scene\ClearScene.h">
+      <Filter>Source\Scene</Filter>
     </ClInclude>
   </ItemGroup>
 </Project>

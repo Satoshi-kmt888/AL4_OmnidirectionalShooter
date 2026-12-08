@@ -27,7 +27,7 @@ using namespace KamataEngine;
 using namespace MathUtility;
 
 namespace {
-constexpr float k_digit_cell_size = 64.0f;
+constexpr float k_digit_cell_size = 128.0f;
 
 float CalcDigit(uint32_t digit) {
 	if (digit == 0) {
@@ -36,6 +36,28 @@ float CalcDigit(uint32_t digit) {
 
 	return static_cast<float>(digit - 1) * k_digit_cell_size;
 }
+
+template<size_t N> void UpdateNumberSprites(std::array<std::unique_ptr<Sprite>, N>& sprites, uint32_t value) {
+	if constexpr (N == 1) {
+		const uint32_t clamped = std::min(value, 9u);
+		if (sprites[0]) {
+			const float src_x = CalcDigit(clamped);
+			sprites[0]->SetTextureRect({src_x, 0.0f}, {k_digit_cell_size, k_digit_cell_size});
+		}
+	} else {
+		const uint32_t clamped = std::min(value, 99u);
+		const uint32_t digits[2] = {clamped / 10u, clamped % 10u};
+
+		for (size_t i = 0; i < sprites.size(); ++i) {
+			if (!sprites[i]) {
+				continue;
+			}
+
+			const float src_x = CalcDigit(digits[i]);
+			sprites[i]->SetTextureRect({src_x, 0.0f}, {k_digit_cell_size, k_digit_cell_size});
+		}
+	}
+}
 } // namespace
 
 GameScene::GameScene() = default;
@@ -43,6 +65,12 @@ GameScene::GameScene() = default;
 GameScene::~GameScene() = default;
 
 void GameScene::Enter() {
+	m_state = State::OPENING;
+	m_next_scene = SceneType::TITLE;
+	m_is_win = false;
+	m_result_display_timer = 0;
+	m_enemy_spawn_timer = 0.0f;
+
 	// 入力処理を初期化
 	m_input = std::make_unique<InputAction>();
 	m_input->Register();
@@ -92,7 +120,7 @@ void GameScene::Enter() {
 
 	/*--- 敵 ---*/
 
-	Enemy::SetModel(Model::CreateFromOBJ("axis"));
+	Enemy::SetModel(Model::CreateFromOBJ("enemy"));
 	m_enemies.clear();
 
 	m_wave_data.id = 1;
@@ -123,13 +151,7 @@ void GameScene::Enter() {
 		m_sprites_player_life[i]->SetAnchorPoint({0.5f, 0.5f});
 	}
 
-	// のこり
-	m_sprite_rest.reset(Sprite::Create(TextureManager::Load("Image/GameScene/rest.png"), Vector2{0.0f, 0.0f}));
-	m_sprite_rest->SetPosition(m_sprite_rest_pos);
-	m_sprite_rest->SetSize(m_sprite_rest_size);
-	m_sprite_rest->SetAnchorPoint({0.5f, 0.5f});
-
-	// 敵の残数
+	// 敵の残数（分子）
 	for (size_t i = 0; i < m_sprites_remaining_enemy.size(); ++i) {
 		m_sprites_remaining_enemy[i].reset(Sprite::Create(TextureManager::Load("Image/GameScene/numbers.png"), Vector2{0.0f, 0.0f}));
 		Vector2 position = {m_sprite_remaining_pos.x + static_cast<float>(i) * m_sprite_remaining_interval, m_sprite_remaining_pos.y};
@@ -138,11 +160,50 @@ void GameScene::Enter() {
 		m_sprites_remaining_enemy[i]->SetAnchorPoint({0.5f, 0.5f});
 	}
 
+	// スラッシュ（/）
+	m_sprite_slash.reset(Sprite::Create(TextureManager::Load("Image/GameScene/slash.png"), Vector2{0.0f, 0.0f}));
+	m_sprite_slash->SetPosition(m_sprite_slash_pos);
+	m_sprite_slash->SetSize(m_sprite_slash_size);
+	m_sprite_slash->SetAnchorPoint({0.5f, 0.5f});
+
+	// 敵の総数（分母）
+	for (size_t i = 0; i < m_sprites_total_enemy.size(); ++i) {
+		m_sprites_total_enemy[i].reset(Sprite::Create(TextureManager::Load("Image/GameScene/numbers.png"), Vector2{0.0f, 0.0f}));
+		Vector2 position = {m_sprite_total_pos.x + static_cast<float>(i) * m_sprite_total_interval, m_sprite_total_pos.y};
+		m_sprites_total_enemy[i]->SetPosition(position);
+		m_sprites_total_enemy[i]->SetSize(m_sprite_total_size);
+		m_sprites_total_enemy[i]->SetAnchorPoint({0.5f, 0.5f});
+	}
+
+	// ウェーブ（「ウェーブ」＋ 1桁数字、敵カウントのすぐ下）
+	m_sprite_wave_label.reset(Sprite::Create(TextureManager::Load("Image/GameScene/wave.png"), Vector2{0.0f, 0.0f}));
+	m_sprite_wave_label->SetPosition(m_sprite_wave_label_pos);
+	m_sprite_wave_label->SetSize(m_sprite_wave_label_size);
+	m_sprite_wave_label->SetAnchorPoint({0.5f, 0.5f});
+
+	for (size_t i = 0; i < m_sprites_wave.size(); ++i) {
+		m_sprites_wave[i].reset(Sprite::Create(TextureManager::Load("Image/GameScene/numbers.png"), Vector2{0.0f, 0.0f}));
+		Vector2 position = {m_sprite_wave_pos.x + static_cast<float>(i) * m_sprite_wave_interval, m_sprite_wave_pos.y};
+		m_sprites_wave[i]->SetPosition(position);
+		m_sprites_wave[i]->SetSize(m_sprite_wave_size);
+		m_sprites_wave[i]->SetAnchorPoint({0.5f, 0.5f});
+	}
+
 	// ポーズ
 	m_pause.Initialize(m_input.get());
 	m_sprite_pause_button.reset(Sprite::Create(TextureManager::Load("Image/GameScene/pause_button.png"), m_sprite_pause_button_pos));
 	m_sprite_pause_button->SetSize(m_sprite_pause_button_size);
 	m_sprite_pause_button->SetAnchorPoint({0.5f, 0.5f});
+
+	// 勝ち
+	m_sprite_clear.reset(Sprite::Create(TextureManager::Load("Image/GameScene/clear.png"), m_sprite_clear_pos));
+	m_sprite_clear->SetSize(m_sprite_clear_size);
+	m_sprite_clear->SetAnchorPoint({0.5f, 0.5f});
+
+	// 負け
+	m_sprite_over.reset(Sprite::Create(TextureManager::Load("Image/GameScene/over.png"), m_sprite_over_pos));
+	m_sprite_over->SetSize(m_sprite_over_size);
+	m_sprite_over->SetAnchorPoint({0.5f, 0.5f});
 
 	//=========================================================
 	// effect
@@ -178,17 +239,9 @@ void GameScene::Update() {
 	}
 
 	const uint32_t remaining = m_wave_data.enemy_count > m_kill_count ? m_wave_data.enemy_count - m_kill_count : 0u;
-	const uint32_t clamped = std::min(remaining, 99u);
-	const uint32_t digits[2] = {clamped / 10u, clamped % 10u};
-
-	for (size_t i = 0; i < m_sprites_remaining_enemy.size(); ++i) {
-		if (!m_sprites_remaining_enemy[i]) {
-			continue;
-		}
-
-		const float src_x = CalcDigit(digits[i]);
-		m_sprites_remaining_enemy[i]->SetTextureRect({src_x, 0.0f}, {k_digit_cell_size, k_digit_cell_size});
-	}
+	UpdateNumberSprites(m_sprites_remaining_enemy, remaining);
+	UpdateNumberSprites(m_sprites_total_enemy, m_wave_data.enemy_count);
+	UpdateNumberSprites(m_sprites_wave, static_cast<uint32_t>(std::max(0, m_wave_data.id)));
 
 	// カメラを更新
 	UpdateCamera();
@@ -268,12 +321,31 @@ void GameScene::DrawModel() {
 }
 
 void GameScene::DrawSprite() {
-	// モデル描画前処理
+	// スプライト描画前処理
 	Sprite::PreDraw();
 	//-------------------------
 
-	m_sprite_rest->Draw();
 	for (const auto& sprite : m_sprites_remaining_enemy) {
+		if (sprite) {
+			sprite->Draw();
+		}
+	}
+
+	if (m_sprite_slash) {
+		m_sprite_slash->Draw();
+	}
+
+	for (const auto& sprite : m_sprites_total_enemy) {
+		if (sprite) {
+			sprite->Draw();
+		}
+	}
+
+	if (m_sprite_wave_label) {
+		m_sprite_wave_label->Draw();
+	}
+
+	for (const auto& sprite : m_sprites_wave) {
 		if (sprite) {
 			sprite->Draw();
 		}
@@ -281,6 +353,16 @@ void GameScene::DrawSprite() {
 
 	for (int i = 0; i < m_player->GetLife(); ++i) {
 		m_sprites_player_life[i]->Draw();
+	}
+
+	if (m_state == State::RESULT) {
+		if ((m_result_display_timer / 30) % 2 == 0) {
+			if (m_is_win) {
+				m_sprite_clear->Draw();
+			} else {
+				m_sprite_over->Draw();
+			}
+		}
 	}
 
 	// ポーズ
@@ -293,7 +375,7 @@ void GameScene::DrawSprite() {
 	m_wipe->Draw();
 
 	//-------------------------
-	// モデル描画後処理
+	// スプライト描画後処理
 	Sprite::PostDraw();
 }
 
@@ -345,13 +427,15 @@ void GameScene::ChangeState() {
 		}
 
 		if (m_wave_data.id >= 3 && m_spawned_count >= m_wave_data.enemy_count && m_kill_count >= m_wave_data.enemy_count && m_enemies.empty()) {
-			m_wipe->Start(WipeType::TYPE_GRID, WipeState::STATE_FADE_IN, m_wipe_duration, TextureManager::Load("white1x1.png"));
-			m_state = CLOSING;
-		}
-
-		if (!m_player->IsAlive()) {
-			m_wipe->Start(WipeType::TYPE_GRID, WipeState::STATE_FADE_IN, m_wipe_duration, TextureManager::Load("white1x1.png"));
-			m_state = CLOSING;
+			m_is_win = true;
+			m_result_display_timer = 0;
+			m_next_scene = SceneType::TITLE;
+			m_state = RESULT;
+		} else if (!m_player->IsAlive()) {
+			m_is_win = false;
+			m_result_display_timer = 0;
+			m_next_scene = SceneType::TITLE;
+			m_state = RESULT;
 		}
 		break;
 	case PAUSE:
@@ -361,8 +445,14 @@ void GameScene::ChangeState() {
 		}
 
 		if (m_input->IsTrigger(Action::DECIDE)) {
-			//ポーズで選択したメニューを決定する
+			// ポーズで選択したメニューを決定する
 			ConfirmPauseMenu();
+		}
+		break;
+	case RESULT:
+		if (m_result_display_timer >= 180) {
+			m_wipe->Start(WipeType::TYPE_GRID, WipeState::STATE_FADE_IN, m_wipe_duration, TextureManager::Load("white1x1.png"));
+			m_state = CLOSING;
 		}
 		break;
 	case CLOSING:
@@ -386,13 +476,16 @@ void GameScene::UpdateState() {
 	case PAUSE:
 		m_pause.Update();
 		break;
+	case RESULT:
+		m_result_display_timer++;
+		break;
 	case CLOSING:
 		break;
 	}
 }
 
 void GameScene::UpdateGameObjects() {
-	//プレイヤーを更新
+	// プレイヤーを更新
 	m_player->Update();
 
 	SpawnEnemy();
@@ -503,7 +596,7 @@ void GameScene::ConfirmPauseMenu() {
 		break;
 	case TITLEBACK:
 		// タイトルに戻る
-		m_next_scene = SceneType::SCENE_TITLE;
+		m_next_scene = SceneType::TITLE;
 		m_state = State::CLOSING;
 		break;
 	case COUNT:

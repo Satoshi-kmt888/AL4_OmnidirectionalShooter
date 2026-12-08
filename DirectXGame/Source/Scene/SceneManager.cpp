@@ -48,9 +48,9 @@ std::unique_ptr<IScene> SceneManager::CreateScene(SceneType type) {
 	// タイプ別でシーンを生成
 	switch (type) {
 		using enum SceneType;
-	case SCENE_TITLE:
+	case TITLE:
 		return std::make_unique<TitleScene>();
-	case SCENE_GAME:
+	case GAME:
 		return std::make_unique<GameScene>();
 	}
 

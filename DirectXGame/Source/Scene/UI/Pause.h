@@ -74,7 +74,7 @@ private:
 
 	/*--- メニューUI ---*/
 
-	float k_menu_interval = 80.0f;                                          // メニュー同士の間隔
+	float k_menu_interval = 100.0f;                                          // メニュー同士の間隔
 	const KamataEngine::Vector2 k_base_menu_sprite_size = {384.0f, 128.0f}; // メニューUIスプライトの基礎サイズをすべてこのサイズに統一する
 	// α値
 	const float k_selected_alpha = 1.0f;

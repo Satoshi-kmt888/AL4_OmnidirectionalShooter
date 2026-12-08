@@ -64,7 +64,7 @@ private:
 	//==================================================
 
 	// ゲームタイトル
-	static inline const std::wstring k_title = L"4WeekJam";
+	static inline const std::wstring k_title = L"LE2B_04_カマタ_サトシ_ウェーブクリーナー";
 
 	// エンジン所有クラスへの参照
 	KamataEngine::DirectXCommon* m_dx_common = nullptr;

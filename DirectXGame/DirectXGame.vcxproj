@@ -178,6 +178,7 @@ xcopy "$(ProjectDir)..\External\KamataEngine\shaders" "$(ProjectDir)Resources\En
     </PostBuildEvent>
   </ItemDefinitionGroup>
   <ItemGroup>
+    <ClCompile Include="Source\Scene\ClearScene.cpp" />
     <ClCompile Include="Source\Scene\UI\Pause.cpp" />
     <ClCompile Include="Source\GameObject\Enemy\Enemy.cpp" />
     <ClCompile Include="Source\GameObject\Bullet\Bullet.cpp" />
@@ -201,6 +202,7 @@ xcopy "$(ProjectDir)..\External\KamataEngine\shaders" "$(ProjectDir)Resources\En
     <ClCompile Include="Source\GameObject\World\Wall.cpp" />
   </ItemGroup>
   <ItemGroup>
+    <ClInclude Include="Source\Scene\ClearScene.h" />
     <ClInclude Include="Source\Scene\UI\Pause.h" />
     <ClInclude Include="Source\Core\Random.h" />
     <ClInclude Include="Source\Geometry\OBB.h" />

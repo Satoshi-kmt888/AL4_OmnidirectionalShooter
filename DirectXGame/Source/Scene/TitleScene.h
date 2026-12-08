@@ -74,6 +74,11 @@ private:
 	std::unique_ptr<KamataEngine::Sprite> m_sprite_background;
 	KamataEngine::Vector2 m_sprite_background_size = {1280.0f, 720.0f};
 
+	// タイトルロゴ
+	std::unique_ptr<KamataEngine::Sprite> m_sprite_title;
+	KamataEngine::Vector2 m_sprite_title_pos = {640.0f, 360.0f};
+	KamataEngine::Vector2 m_sprite_title_size = {640.0f, 160.0f};
+
 	/*--- 演出 ---*/
 
 	// ワイプ

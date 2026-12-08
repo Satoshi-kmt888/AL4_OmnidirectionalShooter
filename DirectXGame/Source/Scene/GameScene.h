@@ -5,6 +5,7 @@
 
 #include <2d/Sprite.h>
 #include <3d/Camera.h>
+#include <array>
 #include <cstdint>
 #include <math/Vector2.h>
 #include <memory>
@@ -35,6 +36,7 @@ public:
 		OPENING,
 		GAME,
 		PAUSE,
+		RESULT,
 		CLOSING,
 	};
 
@@ -84,7 +86,8 @@ private:
 	WaveData CreateWave();
 
 	void SpawnEnemy();
-	//ポーズメニューの決定
+
+	// ポーズメニューの決定
 	void ConfirmPauseMenu();
 
 	//=========================================================
@@ -94,7 +97,7 @@ private:
 	// 状態
 	State m_state = State::OPENING;
 
-	SceneType m_next_scene = SceneType::SCENE_TITLE;
+	SceneType m_next_scene = SceneType::TITLE;
 
 	// 入力
 	std::unique_ptr<InputAction> m_input;
@@ -107,6 +110,8 @@ private:
 
 	// デバッグ用軸表示
 	KamataEngine::AxisIndicator* m_axis = nullptr;
+
+	bool m_is_win = false;
 
 	/*--- ゲームオブジェクト ---*/
 
@@ -143,21 +148,49 @@ private:
 	float m_sprite_player_life_pos_interval = 32.0f;
 	KamataEngine::Vector2 m_sprite_player_life_size = {64.0f, 64.0f};
 
-	// のこり
-	std::unique_ptr<KamataEngine::Sprite> m_sprite_rest;
-	KamataEngine::Vector2 m_sprite_rest_pos = {1280.0f, 64.0f};
-	KamataEngine::Vector2 m_sprite_rest_size = {192.0f, 64.0f};
-
-	// 数字
+	// 敵の残数（分子）
 	std::array<std::unique_ptr<KamataEngine::Sprite>, 2> m_sprites_remaining_enemy;
-	KamataEngine::Vector2 m_sprite_remaining_pos = {2560.0f, 64.0f};
-	float m_sprite_remaining_interval = 64.0f;
-	KamataEngine::Vector2 m_sprite_remaining_size = {96.0f, 96.0f};
+	KamataEngine::Vector2 m_sprite_remaining_pos = {940.0f, 52.0f};
+	float m_sprite_remaining_interval = 48.0f;
+	KamataEngine::Vector2 m_sprite_remaining_size = {64.0f, 64.0f};
 
-	//ポーズ
+	// スラッシュ（/）
+	std::unique_ptr<KamataEngine::Sprite> m_sprite_slash;
+	KamataEngine::Vector2 m_sprite_slash_pos = {1070.0f, 52.0f};
+	KamataEngine::Vector2 m_sprite_slash_size = {48.0f, 64.0f};
+
+	// 敵の総数（分母）
+	std::array<std::unique_ptr<KamataEngine::Sprite>, 2> m_sprites_total_enemy;
+	KamataEngine::Vector2 m_sprite_total_pos = {1150.0f, 52.0f};
+	float m_sprite_total_interval = 32.0f;
+	KamataEngine::Vector2 m_sprite_total_size = {64.0f, 64.0f};
+
+	// ウェーブ表示（「ウェーブ」＋ 1桁数字、敵カウントのすぐ下）
+	std::unique_ptr<KamataEngine::Sprite> m_sprite_wave_label;
+	KamataEngine::Vector2 m_sprite_wave_label_pos = {1010.0f, 124.0f};
+	KamataEngine::Vector2 m_sprite_wave_label_size = {144.0f, 64.0f};
+
+	std::array<std::unique_ptr<KamataEngine::Sprite>, 1> m_sprites_wave;
+	KamataEngine::Vector2 m_sprite_wave_pos = {1120.0f, 124.0f};
+	float m_sprite_wave_interval = 48.0f;
+	KamataEngine::Vector2 m_sprite_wave_size = {64.0f, 64.0f};
+
+	// ポーズ
 	Pause m_pause{};
 	std::unique_ptr<KamataEngine::Sprite> m_sprite_pause_button;
 	KamataEngine::Vector2 m_sprite_pause_button_pos = {180.0f, 52.0f};
 	KamataEngine::Vector2 m_sprite_pause_button_size = {320.0f, 64.0f};
+
+	int m_result_display_timer = 0;
+
+	// 勝ち
+	std::unique_ptr<KamataEngine::Sprite> m_sprite_clear;
+	KamataEngine::Vector2 m_sprite_clear_pos = {640.0f, 360.0f};
+	KamataEngine::Vector2 m_sprite_clear_size = {576.0f, 128.0f};
+
+	// 負け
+	std::unique_ptr<KamataEngine::Sprite> m_sprite_over;
+	KamataEngine::Vector2 m_sprite_over_pos = {640.0f, 360.0f};
+	KamataEngine::Vector2 m_sprite_over_size = {576.0f, 128.0f};
 #pragma endregion
 };
