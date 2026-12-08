@@ -45,8 +45,13 @@ bool Game::Initialize() {
 }
 
 void Game::Run() {
-	// エンジンの更新処理が成功し続ける限りループを続ける
-	while (!KamataEngine::Update()) {
+	// 終了通知を受け取るまでループを続ける
+	while (!m_is_finished) {
+		// エンジンの更新を行う
+		if (KamataEngine::Update()) {
+			m_is_finished = true;
+		}
+
 		// Δタイムを更新
 		m_clock->Update();
 

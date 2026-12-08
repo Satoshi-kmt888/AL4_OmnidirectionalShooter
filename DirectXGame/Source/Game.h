@@ -45,6 +45,12 @@ public:
 	/// </summary>
 	void Finalize();
 
+	//==================================================
+	// accessor
+	//==================================================
+
+	static void IsFinish(bool is_finished) { m_is_finished = is_finished; }
+
 private:
 	//==================================================
 	// private methods
@@ -64,9 +70,12 @@ private:
 	KamataEngine::DirectXCommon* m_dx_common = nullptr;
 	KamataEngine::ImGuiManager* m_imgui = nullptr;
 
-	// 初期化フラグ
+	// 初期化・終了フラグ
 	bool m_initialized = false;
+	static inline bool m_is_finished = false;
 
+	// Δタイム管理
 	Time* m_clock = nullptr;
+	// シーン
 	std::unique_ptr<SceneManager> m_scene;
 };

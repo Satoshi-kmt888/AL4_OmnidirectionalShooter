@@ -241,7 +241,7 @@ void GameScene::Exit() {
 void GameScene::UpdateCamera() {
 #ifdef DEVELOP
 	// デバッグカメラを有効化するか
-	if (m_input->IsTrigger(Action::ACTION_DEBUG)) {
+	if (m_input->IsTrigger(Action::DEBUG)) {
 		m_is_debug_camera_enabled = !m_is_debug_camera_enabled;
 	}
 

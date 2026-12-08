@@ -143,7 +143,7 @@ void Player::BulletShot() {
 		m_bullet_cool_timer -= Time::GetInstance()->GetDeltaTime();
 	}
 
-	if (m_input->IsPress(Action::ACTION_ATTACK)) {
+	if (m_input->IsPress(Action::ATTACK)) {
 		if (m_bullet_cool_timer <= 0.0f) {
 			for (const auto& bullet : m_bullets) {
 				if (!bullet->IsAlive()) {
