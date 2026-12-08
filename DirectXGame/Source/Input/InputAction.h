@@ -18,6 +18,12 @@ enum class Action {
 	DEBUG,  // デバッグ切り替え
 	DECIDE, // 決定
 	CANCEL, // キャンセル
+
+	UP,
+	DOWN,
+	LEFT,
+	RIGHT,
+
 	ATTACK, // 攻撃
 
 	COUNT,
@@ -27,9 +33,9 @@ enum class Action {
 /// 入力デバイス
 /// </summary>
 enum class InputDevice {
-	DEVICE_KEYBOARD,
-	DEVICE_MOUSE,
-	DEVICE_PAD,
+	KEYBOARD,
+	MOUSE,
+	PAD,
 };
 
 struct InputBinding {
@@ -55,6 +61,7 @@ public:
 	bool IsPress(Action action) const;
 	bool IsTrigger(Action action) const;
 	bool IsRelease(Action action) const;
+	bool IsAxisTrigger(Action action) const;
 
 	const KamataEngine::Vector2& GetMoveAxis() const { return m_move_axis; }
 
@@ -70,6 +77,7 @@ private:
 	//=========================================================
 
 	static constexpr size_t k_action_count = static_cast<size_t>(Action::COUNT);
+	static constexpr float k_axis_trigger_threshold = 0.5f;
 
 	std::array<bool, k_action_count> m_current_state{};
 	std::array<bool, k_action_count> m_previous_state{};
@@ -77,4 +85,5 @@ private:
 	std::array<std::vector<InputBinding>, k_action_count> m_bindings;
 
 	KamataEngine::Vector2 m_move_axis{};
+	KamataEngine::Vector2 m_pre_move_axis{};
 };

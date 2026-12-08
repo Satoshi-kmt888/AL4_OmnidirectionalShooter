@@ -3,6 +3,7 @@
 #include "IScene.h"
 
 #include <math/Vector2.h>
+#include <math/Vector4.h>
 #include <memory>
 
 namespace KamataEngine {
@@ -24,9 +25,10 @@ public:
 		STATE_CLOSING,
 	};
 
-	enum class Select {
-		START,
-		QUIT,
+	// 選択項目
+	enum class MenuItem {
+		START, // 開始
+		QUIT,  // 終了
 	};
 
 	//=========================================================
@@ -46,23 +48,27 @@ private:
 	// private methods
 	//=========================================================
 
-	void DrawModel();
-	void DrawSprite();
-
 	void ControlImGui();
 
+	// 状態管理
 	void ChangeState();
+	void UpdateState();
+
+	// メニュー選択
+	void UpdateSelectionMenu();
+	void ApplyMenuVisuals() const;
 
 	//=========================================================
 	// private variables
 	//=========================================================
 
+	// 状態
 	State m_state = State::STATE_OPENING;
+	// メニュー
+	MenuItem m_menu = MenuItem::START;
 
+	// 入力管理
 	std::unique_ptr<InputAction> m_input;
-
-	Select m_select = Select::QUIT;
-	size_t m_select_num = 0;
 
 	/*--- 演出 ---*/
 
@@ -72,13 +78,23 @@ private:
 
 	/*--- UI ---*/
 
-	//開始
-	std::unique_ptr<KamataEngine::Sprite> m_sprite_start;
-	KamataEngine::Vector2 m_sprite_start_pos = {1100.0f, 550.0f};
-	KamataEngine::Vector2 m_sprite_start_size = {256.0f, 128.0f};
+#pragma region 選択UI
+	// スケール
+	const KamataEngine::Vector2 k_base_select_sprite_size = {256.0f, 128.0f}; // 選択UIスプライトのサイズをすべてこのサイズに統一する
+	const float k_selected_scale = 1.2f;
+	const float k_unselected_scale = 1.0f;
+	// α値
+	const float k_selected_alpha = 1.0f;
+	const float k_unselected_alpha = 0.5f;
 
-	//終了
+	// 開始
+	std::unique_ptr<KamataEngine::Sprite> m_sprite_start;
+	KamataEngine::Vector2 m_sprite_start_pos = {1100.0f, 520.0f};
+	KamataEngine::Vector2 m_sprite_start_size = k_base_select_sprite_size;
+
+	// 終了
 	std::unique_ptr<KamataEngine::Sprite> m_sprite_quit;
-	KamataEngine::Vector2 m_sprite_quit_pos = {1100.0f, 630.0f};
-	KamataEngine::Vector2 m_sprite_quit_size = {256.0f, 128.0f};
+	KamataEngine::Vector2 m_sprite_quit_pos = {1100.0f, 620.0f};
+	KamataEngine::Vector2 m_sprite_quit_size = k_base_select_sprite_size;
+#pragma endregion
 };

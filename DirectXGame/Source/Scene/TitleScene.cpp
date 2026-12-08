@@ -2,14 +2,15 @@
 
 #include "Game.h"
 #include "Input/InputAction.h"
+#include "Math/MathUtility.h"
 #include "Wipe/WipeManager.h"
 
 #include <2d/Sprite.h>
-#include <3d/Model.h>
 #include <base/Texturemanager.h>
 #include <imgui.h>
 
 using namespace KamataEngine;
+using namespace MathUtility;
 
 TitleScene::TitleScene() = default;
 
@@ -21,13 +22,8 @@ void TitleScene::Enter() {
 	m_input->Register();
 
 	//=========================================================
-	// effect
+	// UI
 	//=========================================================
-
-	/*--- ワイプ ---*/
-
-	m_wipe = std::make_unique<WipeManager>();
-	m_wipe->Start(WipeType::TYPE_GRID, WipeState::STATE_FADE_OUT, m_wipe_duration, TextureManager::Load("white1x1.png"));
 
 	// 開始
 	m_sprite_start.reset(Sprite::Create(TextureManager::Load("Image/Title/start.png"), m_sprite_start_pos));
@@ -38,41 +34,36 @@ void TitleScene::Enter() {
 	m_sprite_quit.reset(Sprite::Create(TextureManager::Load("Image/Title/quit.png"), m_sprite_quit_pos));
 	m_sprite_quit->SetSize(m_sprite_quit_size);
 	m_sprite_quit->SetAnchorPoint(Vector2{0.5f, 0.5f});
+
+	ApplyMenuVisuals();
+
+	//=========================================================
+	// Effect
+	//=========================================================
+
+	// ワイプを生成して開始する
+	m_wipe = std::make_unique<WipeManager>();
+	m_wipe->Start(WipeType::TYPE_GRID, WipeState::STATE_FADE_OUT, m_wipe_duration, TextureManager::Load("white1x1.png"));
 }
 
 void TitleScene::Update() {
 	// 入力状態を更新
 	m_input->Update();
-
-	ChangeState();
-
 	ControlImGui();
+
+	// 状態の遷移と更新
+	ChangeState();
+	UpdateState();
 
 	m_wipe->Update();
 }
 
 void TitleScene::Draw() {
-	DrawModel();
-	DrawSprite();
-}
-
-void TitleScene::Exit() {}
-
-void TitleScene::DrawModel() {
-	// モデル描画前処理
-	Model::PreDraw();
-	//-------------------------
-
-	//-------------------------
-	// モデル描画後処理
-	Model::PostDraw();
-}
-
-void TitleScene::DrawSprite() {
 	// スプライト描画前処理
 	Sprite::PreDraw();
 	//-------------------------
 
+	// 開始・終了UI
 	m_sprite_start->Draw();
 	m_sprite_quit->Draw();
 
@@ -82,6 +73,15 @@ void TitleScene::DrawSprite() {
 	//-------------------------
 	// スプライト描画後処理
 	Sprite::PostDraw();
+}
+
+void TitleScene::Exit() {
+	// 選択UIスプライトをリセット
+	m_sprite_quit.reset();
+	m_sprite_start.reset();
+
+	// 入力管理インスタンスをリセット
+	m_input.reset();
 }
 
 void TitleScene::ControlImGui() {
@@ -111,13 +111,63 @@ void TitleScene::ChangeState() {
 			return;
 		}
 
-		if (m_select == Select::START) {
+		if (m_menu == MenuItem::START) {
 			// ゲームシーンに移行
 			RequestSceneChange(SceneType::SCENE_GAME);
-		} else if (m_select == Select::QUIT) {
+		} else if (m_menu == MenuItem::QUIT) {
 			// ゲームを終了
 			Game::IsFinish(true);
 		}
 		break;
 	}
+}
+
+void TitleScene::UpdateState() {
+	switch (m_state) {
+		using enum State;
+	case STATE_OPENING:
+
+		break;
+	case STATE_MAIN:
+		UpdateSelectionMenu();
+		break;
+	case STATE_CLOSING:
+
+		break;
+	}
+}
+
+void TitleScene::UpdateSelectionMenu() {
+	const MenuItem pre_menu = m_menu;
+	if (m_input->IsTrigger(Action::UP) || m_input->IsAxisTrigger(Action::UP)) {
+		m_menu = MenuItem::START;
+	} else if (m_input->IsTrigger(Action::DOWN) || m_input->IsAxisTrigger(Action::DOWN)) {
+		m_menu = MenuItem::QUIT;
+	}
+
+	if (m_menu != pre_menu) {
+		ApplyMenuVisuals();
+	}
+}
+
+void TitleScene::ApplyMenuVisuals() const {
+	// メニュー選択時のスプライトの見た目適用
+	auto apply_style = [&](Sprite* sprite, bool is_selected) {
+		if (!sprite) {
+			return;
+		}
+
+		// 選択中のスプライトを大きくする
+		const float scale = is_selected ? k_selected_scale : k_unselected_scale;
+		sprite->SetSize(Vector2{k_base_select_sprite_size.x * scale, k_base_select_sprite_size.y * scale});
+
+		// 選択中のスプライトの不透明度を上げる
+		const float alpha = is_selected ? k_selected_alpha : k_unselected_alpha;
+		auto color = sprite->GetColor();
+		color.w = alpha;
+		sprite->SetColor(color);
+	};
+
+	apply_style(m_sprite_start.get(), m_menu == MenuItem::START); // 開始
+	apply_style(m_sprite_quit.get(), m_menu == MenuItem::QUIT);   // 終了
 }

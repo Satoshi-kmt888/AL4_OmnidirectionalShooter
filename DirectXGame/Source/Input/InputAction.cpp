@@ -16,11 +16,11 @@ size_t ToIndex(Action action) { return static_cast<size_t>(action); }
 bool IsBindingPress(const InputBinding& binding, const Input* input, const XINPUT_STATE* pad_state) {
 	switch (binding.device) {
 		using enum InputDevice;
-	case DEVICE_KEYBOARD:
+	case KEYBOARD:
 		return input->PushKey(static_cast<BYTE>(binding.code));
-	case DEVICE_MOUSE:
+	case MOUSE:
 		return input->IsPressMouse(static_cast<BYTE>(binding.code));
-	case DEVICE_PAD:
+	case PAD:
 		return pad_state != nullptr && (pad_state->Gamepad.wButtons & binding.code) != 0;
 	}
 
@@ -77,20 +77,37 @@ InputAction::~InputAction() = default;
 
 void InputAction::Register() {
 	// デバッグ切り替え
-	AddBinding(Action::DEBUG, {InputDevice::DEVICE_KEYBOARD, DIK_F1});
+	AddBinding(Action::DEBUG, {InputDevice::KEYBOARD, DIK_F1});
 
 	// 決定
-	AddBinding(Action::DECIDE, {InputDevice::DEVICE_KEYBOARD, DIK_SPACE});
-	AddBinding(Action::DECIDE, {InputDevice::DEVICE_PAD, XINPUT_GAMEPAD_A});
+	AddBinding(Action::DECIDE, {InputDevice::KEYBOARD, DIK_SPACE});
+	AddBinding(Action::DECIDE, {InputDevice::PAD, XINPUT_GAMEPAD_A});
 
 	// 攻撃
-	AddBinding(Action::ATTACK, {InputDevice::DEVICE_KEYBOARD, DIK_SPACE});
-	AddBinding(Action::ATTACK, {InputDevice::DEVICE_PAD, XINPUT_GAMEPAD_X});
+	AddBinding(Action::ATTACK, {InputDevice::KEYBOARD, DIK_SPACE});
+	AddBinding(Action::ATTACK, {InputDevice::PAD, XINPUT_GAMEPAD_X});
+
+	//上入力
+	AddBinding(Action::UP, {InputDevice::KEYBOARD, DIK_UP});
+	AddBinding(Action::UP, {InputDevice::PAD, XINPUT_GAMEPAD_DPAD_UP});
+
+	//下入力
+	AddBinding(Action::DOWN, {InputDevice::KEYBOARD, DIK_DOWN});
+	AddBinding(Action::DOWN, {InputDevice::PAD, XINPUT_GAMEPAD_DPAD_DOWN});
+
+	//左入力
+	AddBinding(Action::LEFT, {InputDevice::KEYBOARD, DIK_LEFT});
+	AddBinding(Action::LEFT, {InputDevice::PAD, XINPUT_GAMEPAD_DPAD_LEFT});
+
+	//右入力
+	AddBinding(Action::RIGHT, {InputDevice::KEYBOARD, DIK_RIGHT});
+	AddBinding(Action::RIGHT, {InputDevice::PAD, XINPUT_GAMEPAD_DPAD_RIGHT});
 }
 
 void InputAction::Update() {
-	//
+	//前フレームのデータを更新
 	m_previous_state = m_current_state;
+	m_pre_move_axis = m_move_axis;
 
 	auto input = Input::GetInstance();
 
@@ -124,6 +141,22 @@ bool InputAction::IsTrigger(Action action) const {
 bool InputAction::IsRelease(Action action) const {
 	const size_t index = ToIndex(action);
 	return !m_current_state[index] && m_previous_state[index];
+}
+
+bool InputAction::IsAxisTrigger(Action action) const {
+	switch (action) {
+		using enum Action;
+	case UP:
+		return (m_move_axis.y > k_axis_trigger_threshold) && (m_pre_move_axis.y <= k_axis_trigger_threshold);
+	case DOWN:
+		return (m_move_axis.y < -k_axis_trigger_threshold) && (m_pre_move_axis.y >= -k_axis_trigger_threshold);
+	case LEFT:
+		return (m_move_axis.x < -k_axis_trigger_threshold) && (m_pre_move_axis.x >= -k_axis_trigger_threshold);
+	case RIGHT:
+		return (m_move_axis.x > k_axis_trigger_threshold) && (m_pre_move_axis.x <= k_axis_trigger_threshold);
+	default:
+		return false;
+	}
 }
 
 void InputAction::AddBinding(Action action, const InputBinding& binding) { m_bindings[ToIndex(action)].push_back(binding); }
