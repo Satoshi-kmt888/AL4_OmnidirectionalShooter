@@ -12,6 +12,11 @@
 using namespace KamataEngine;
 using namespace MathUtility;
 
+namespace {
+// 中央アンカーポイント
+constexpr Vector2 k_center_anchor_point = {0.5f, 0.5f};
+} // namespace
+
 TitleScene::TitleScene() = default;
 
 TitleScene::~TitleScene() = default;
@@ -21,6 +26,9 @@ void TitleScene::Enter() {
 	m_input = std::make_unique<InputAction>();
 	m_input->Register();
 
+	m_sprite_background.reset(Sprite::Create(TextureManager::Load("Image/Title/title_background.png"), Vector2{0.0f, 0.0f}));
+	m_sprite_background->SetSize(m_sprite_background_size);
+
 	//=========================================================
 	// UI
 	//=========================================================
@@ -28,12 +36,12 @@ void TitleScene::Enter() {
 	// 開始
 	m_sprite_start.reset(Sprite::Create(TextureManager::Load("Image/Title/start.png"), m_sprite_start_pos));
 	m_sprite_start->SetSize(m_sprite_start_size);
-	m_sprite_start->SetAnchorPoint(Vector2{0.5f, 0.5f});
+	m_sprite_start->SetAnchorPoint(k_center_anchor_point);
 
 	// 終了
 	m_sprite_quit.reset(Sprite::Create(TextureManager::Load("Image/Title/quit.png"), m_sprite_quit_pos));
 	m_sprite_quit->SetSize(m_sprite_quit_size);
-	m_sprite_quit->SetAnchorPoint(Vector2{0.5f, 0.5f});
+	m_sprite_quit->SetAnchorPoint(k_center_anchor_point);
 
 	ApplyMenuVisuals();
 
@@ -63,11 +71,14 @@ void TitleScene::Draw() {
 	Sprite::PreDraw();
 	//-------------------------
 
+	// 背景(最背面に描画)
+	m_sprite_background->Draw();
+
 	// 開始・終了UI
 	m_sprite_start->Draw();
 	m_sprite_quit->Draw();
 
-	// ワイプは最後に描画
+	// ワイプ(最前面に描画)
 	m_wipe->Draw();
 
 	//-------------------------

@@ -70,6 +70,10 @@ private:
 	// 入力管理
 	std::unique_ptr<InputAction> m_input;
 
+	//背景
+	std::unique_ptr<KamataEngine::Sprite> m_sprite_background;
+	KamataEngine::Vector2 m_sprite_background_size = {1280.0f, 720.0f};
+
 	/*--- 演出 ---*/
 
 	// ワイプ
