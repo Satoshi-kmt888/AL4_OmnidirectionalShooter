@@ -26,7 +26,7 @@ void TitleScene::Enter() {
 	m_input = std::make_unique<InputAction>();
 	m_input->Register();
 
-	m_sprite_background.reset(Sprite::Create(TextureManager::Load("Image/Title/title_background.png"), Vector2{0.0f, 0.0f}));
+	m_sprite_background.reset(Sprite::Create(TextureManager::Load("Image/TitleScene/title_background.png"), Vector2{0.0f, 0.0f}));
 	m_sprite_background->SetSize(m_sprite_background_size);
 
 	//=========================================================
@@ -34,13 +34,13 @@ void TitleScene::Enter() {
 	//=========================================================
 
 	// 開始
-	m_sprite_start.reset(Sprite::Create(TextureManager::Load("Image/Title/start.png"), m_sprite_start_pos));
-	m_sprite_start->SetSize(m_sprite_start_size);
+	m_sprite_start.reset(Sprite::Create(TextureManager::Load("Image/TitleScene/start.png"), m_sprite_start_pos));
+	m_sprite_start->SetSize(k_base_menu_sprite_size);
 	m_sprite_start->SetAnchorPoint(k_center_anchor_point);
 
 	// 終了
-	m_sprite_quit.reset(Sprite::Create(TextureManager::Load("Image/Title/quit.png"), m_sprite_quit_pos));
-	m_sprite_quit->SetSize(m_sprite_quit_size);
+	m_sprite_quit.reset(Sprite::Create(TextureManager::Load("Image/TitleScene/quit.png"), m_sprite_quit_pos));
+	m_sprite_quit->SetSize(k_base_menu_sprite_size);
 	m_sprite_quit->SetAnchorPoint(k_center_anchor_point);
 
 	ApplyMenuVisuals();
@@ -62,8 +62,6 @@ void TitleScene::Update() {
 	// 状態の遷移と更新
 	ChangeState();
 	UpdateState();
-
-	m_wipe->Update();
 }
 
 void TitleScene::Draw() {
@@ -106,18 +104,18 @@ void TitleScene::ControlImGui() {
 void TitleScene::ChangeState() {
 	switch (m_state) {
 		using enum State;
-	case STATE_OPENING:
+	case OPENING:
 		if (m_wipe->IsFinished()) {
-			m_state = STATE_MAIN;
+			m_state = MAIN;
 		}
 		break;
-	case STATE_MAIN:
+	case MAIN:
 		if (m_input->IsTrigger(Action::DECIDE)) {
 			m_wipe->Start(WipeType::TYPE_GRID, WipeState::STATE_FADE_IN, m_wipe_duration, TextureManager::Load("white1x1.png"));
-			m_state = STATE_CLOSING;
+			m_state = CLOSING;
 		}
 		break;
-	case STATE_CLOSING:
+	case CLOSING:
 		if (!m_wipe->IsFinished()) {
 			return;
 		}
@@ -136,14 +134,14 @@ void TitleScene::ChangeState() {
 void TitleScene::UpdateState() {
 	switch (m_state) {
 		using enum State;
-	case STATE_OPENING:
-
+	case OPENING:
+		m_wipe->Update();
 		break;
-	case STATE_MAIN:
+	case MAIN:
 		UpdateSelectionMenu();
 		break;
-	case STATE_CLOSING:
-
+	case CLOSING:
+		m_wipe->Update();
 		break;
 	}
 }
@@ -170,7 +168,7 @@ void TitleScene::ApplyMenuVisuals() const {
 
 		// 選択中のスプライトを大きくする
 		const float scale = is_selected ? k_selected_scale : k_unselected_scale;
-		sprite->SetSize(Vector2{k_base_select_sprite_size.x * scale, k_base_select_sprite_size.y * scale});
+		sprite->SetSize(Vector2{k_base_menu_sprite_size.x * scale, k_base_menu_sprite_size.y * scale});
 
 		// 選択中のスプライトの不透明度を上げる
 		const float alpha = is_selected ? k_selected_alpha : k_unselected_alpha;

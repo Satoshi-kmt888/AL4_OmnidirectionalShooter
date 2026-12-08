@@ -1,6 +1,7 @@
 #pragma once
 
 #include "IScene.h"
+#include "UI/Pause.h"
 
 #include <2d/Sprite.h>
 #include <3d/Camera.h>
@@ -31,9 +32,10 @@ class GameScene : public IScene {
 public:
 	// 状態
 	enum class State {
-		STATE_OPENING,
-		STATE_GAME,
-		STATE_CLOSING,
+		OPENING,
+		GAME,
+		PAUSE,
+		CLOSING,
 	};
 
 	//=========================================================
@@ -71,6 +73,9 @@ private:
 
 	// 状態遷移
 	void ChangeState();
+	void UpdateState();
+
+	void UpdateGameObjects();
 
 	// 当たり判定
 	void CheckCollisions();
@@ -79,13 +84,17 @@ private:
 	WaveData CreateWave();
 
 	void SpawnEnemy();
+	//ポーズメニューの決定
+	void ConfirmPauseMenu();
 
 	//=========================================================
 	// private variables
 	//=========================================================
 
 	// 状態
-	State m_state = State::STATE_OPENING;
+	State m_state = State::OPENING;
+
+	SceneType m_next_scene = SceneType::SCENE_TITLE;
 
 	// 入力
 	std::unique_ptr<InputAction> m_input;
@@ -126,22 +135,29 @@ private:
 	std::unique_ptr<WipeManager> m_wipe;
 	const float m_wipe_duration = 0.8f;
 
-	/*--- UI ---*/
-
+/*--- UI ---*/
+#pragma region UI
 	// プレイヤーライフ
 	std::vector<std::unique_ptr<KamataEngine::Sprite>> m_sprites_player_life;
 	KamataEngine::Vector2 m_sprite_player_life_pos = {48.0f, 640.0f};
 	float m_sprite_player_life_pos_interval = 32.0f;
 	KamataEngine::Vector2 m_sprite_player_life_size = {64.0f, 64.0f};
 
-	//のこり
+	// のこり
 	std::unique_ptr<KamataEngine::Sprite> m_sprite_rest;
-	KamataEngine::Vector2 m_sprite_rest_pos = {128.0f, 64.0f};
+	KamataEngine::Vector2 m_sprite_rest_pos = {1280.0f, 64.0f};
 	KamataEngine::Vector2 m_sprite_rest_size = {192.0f, 64.0f};
 
-	//数字
+	// 数字
 	std::array<std::unique_ptr<KamataEngine::Sprite>, 2> m_sprites_remaining_enemy;
-	KamataEngine::Vector2 m_sprite_remaining_pos = {256.0f, 64.0f};
+	KamataEngine::Vector2 m_sprite_remaining_pos = {2560.0f, 64.0f};
 	float m_sprite_remaining_interval = 64.0f;
 	KamataEngine::Vector2 m_sprite_remaining_size = {96.0f, 96.0f};
+
+	//ポーズ
+	Pause m_pause{};
+	std::unique_ptr<KamataEngine::Sprite> m_sprite_pause_button;
+	KamataEngine::Vector2 m_sprite_pause_button_pos = {180.0f, 52.0f};
+	KamataEngine::Vector2 m_sprite_pause_button_size = {320.0f, 64.0f};
+#pragma endregion
 };

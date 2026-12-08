@@ -16,9 +16,9 @@ void Skysphere::Initialize(Model* model) {
 
 	m_model = model;
 
+	// ワールド変換データを初期化して更新(ループ内でワールド変換データを変えないため)
 	m_world_transform.Initialize();
+	MathUtility::UpdateWorldTransform(m_world_transform);
 }
-
-void Skysphere::Update() { MathUtility::UpdateWorldTransform(m_world_transform); }
 
 void Skysphere::Draw(const Camera* camera) { m_model->Draw(m_world_transform, *camera); }

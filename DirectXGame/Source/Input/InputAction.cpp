@@ -83,6 +83,10 @@ void InputAction::Register() {
 	AddBinding(Action::DECIDE, {InputDevice::KEYBOARD, DIK_SPACE});
 	AddBinding(Action::DECIDE, {InputDevice::PAD, XINPUT_GAMEPAD_A});
 
+	//ポーズ
+	AddBinding(Action::PAUSE, {InputDevice::KEYBOARD, DIK_RETURN});
+	AddBinding(Action::PAUSE, {InputDevice::PAD, XINPUT_GAMEPAD_START});
+
 	// 攻撃
 	AddBinding(Action::ATTACK, {InputDevice::KEYBOARD, DIK_SPACE});
 	AddBinding(Action::ATTACK, {InputDevice::PAD, XINPUT_GAMEPAD_X});

@@ -20,7 +20,6 @@ public:
 	~Ground();
 
 	void Initialize(KamataEngine::Model* model);
-	void Update();
 	void Draw(const KamataEngine::Camera* camera);
 
 private:

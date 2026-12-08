@@ -18,6 +18,7 @@ enum class Action {
 	DEBUG,  // デバッグ切り替え
 	DECIDE, // 決定
 	CANCEL, // キャンセル
+	PAUSE,  // ポーズ
 
 	UP,
 	DOWN,

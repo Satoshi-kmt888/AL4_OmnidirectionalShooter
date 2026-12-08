@@ -20,12 +20,12 @@ class TitleScene : public IScene {
 public:
 	// 状態
 	enum class State {
-		STATE_OPENING,
-		STATE_MAIN,
-		STATE_CLOSING,
+		OPENING,
+		MAIN,
+		CLOSING,
 	};
 
-	// 選択項目
+	// メニュー
 	enum class MenuItem {
 		START, // 開始
 		QUIT,  // 終了
@@ -63,14 +63,14 @@ private:
 	//=========================================================
 
 	// 状態
-	State m_state = State::STATE_OPENING;
+	State m_state = State::OPENING;
 	// メニュー
 	MenuItem m_menu = MenuItem::START;
 
 	// 入力管理
 	std::unique_ptr<InputAction> m_input;
 
-	//背景
+	// 背景
 	std::unique_ptr<KamataEngine::Sprite> m_sprite_background;
 	KamataEngine::Vector2 m_sprite_background_size = {1280.0f, 720.0f};
 
@@ -84,21 +84,19 @@ private:
 
 #pragma region 選択UI
 	// スケール
-	const KamataEngine::Vector2 k_base_select_sprite_size = {256.0f, 128.0f}; // 選択UIスプライトのサイズをすべてこのサイズに統一する
+	const KamataEngine::Vector2 k_base_menu_sprite_size = {256.0f, 128.0f}; // 選択UIスプライトの基礎サイズをすべてこのサイズに統一する
 	const float k_selected_scale = 1.2f;
 	const float k_unselected_scale = 1.0f;
 	// α値
 	const float k_selected_alpha = 1.0f;
-	const float k_unselected_alpha = 0.5f;
+	const float k_unselected_alpha = 0.6f;
 
 	// 開始
 	std::unique_ptr<KamataEngine::Sprite> m_sprite_start;
 	KamataEngine::Vector2 m_sprite_start_pos = {1100.0f, 520.0f};
-	KamataEngine::Vector2 m_sprite_start_size = k_base_select_sprite_size;
 
 	// 終了
 	std::unique_ptr<KamataEngine::Sprite> m_sprite_quit;
 	KamataEngine::Vector2 m_sprite_quit_pos = {1100.0f, 620.0f};
-	KamataEngine::Vector2 m_sprite_quit_size = k_base_select_sprite_size;
 #pragma endregion
 };
